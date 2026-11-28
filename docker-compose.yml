@@ -1,0 +1,14 @@
+name: shadow-cellphone-repairs
+services:
+  db:
+    container_name: cellphone-repairs-db
+    image: postgres:16.6
+    restart: always
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: cellphone_repairs_db
+    volumes:
+      - ./db:/var/lib/postgresql/data

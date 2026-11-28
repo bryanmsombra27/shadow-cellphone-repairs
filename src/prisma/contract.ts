@@ -1,36 +1,158 @@
-import { defineContract, now } from '@prisma/orm-postgres/contract-builder';
+import {
+  defineContract,
+  nativeEnum,
+  now,
+  pg,
+} from "@prisma/orm-postgres/contract-builder";
 
-export const contract = defineContract({}, ({ field, model, rel, gen, type }) => {
-  const User = model('User', {
-    fields: {
-      id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
-      email: field.column(type.String()).unique(),
-      username: field.column(type.String()).optional(),
-      name: field.column(type.String()).optional(),
-      createdAt: field.column(type.DateTime()).default(now()).onCreate(gen.now()),
-      updatedAt: field.column(type.temporal.UpdatedAt()),
-    },
-  });
+// Enum
+const ProblemStatus = nativeEnum(
+  "ProblemStatus",
+  "Pendiente",
+  "En reparación",
+  "Reparado",
+  "Cancelado",
+);
+const CellphoneOrderStatus = nativeEnum(
+  "CellphoneOrderStatus",
+  "Pendiente",
+  "En reparación",
+  "Reparado",
+  "Cancelado",
+  "Entregado",
+  "Pagado",
+);
 
-  const Post = model('Post', {
-    fields: {
-      id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
-      title: field.column(type.String()),
-      content: field.column(type.String()).optional(),
-      authorId: field.column(type.Uuid()),
-      createdAt: field.column(type.DateTime()).default(now()).onCreate(gen.now()),
-      updatedAt: field.column(type.temporal.UpdatedAt()),
-    },
-  });
+export const contract = defineContract(
+  {},
+  ({ field, model, rel, gen, type }) => {
+    const Brand = model("Brand", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        name: field.column(type.String()),
+      },
+    });
+    const Model = model("Model", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        name: field.column(type.String()),
+      },
+    });
+    const ProblemName = model("Problem_name", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        name: field.column(type.String()),
+        description: field.column(type.String()),
+      },
+    });
+    const Problem = model("Problem", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        problem_name_id: field.column(type.Uuid()),
+        cellphone_id: field.column(type.Uuid()),
+        user_comments: field.column(type.String()),
+        status: field.column(pg.enum(ProblemStatus)),
+      },
+    });
+    const Fix = model("Fix", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        problem_name_id: field.column(type.Uuid()),
+        cellphone_id: field.column(type.Uuid()),
+        tutorial: field.column(type.String()).many(),
+        mercado: field.column(type.String()).many(),
+      },
+    });
 
-  return {
-    models: {
-      User: User.relations({
-        posts: rel.hasMany(Post, { by: 'authorId' }),
-      }),
-      Post: Post.relations({
-        author: rel.belongsTo(User, { from: 'authorId', to: 'id' }),
-      }),
-    },
-  };
-});
+    const CellPhone = model("Cellphone", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        brand_id: field.column(type.Uuid()),
+        model_id: field.column(type.Uuid()),
+
+        createdAt: field
+          .column(type.DateTime())
+          .default(now())
+          .onCreate(gen.now()),
+        updatedAt: field.column(type.temporal.UpdatedAt()),
+      },
+    });
+
+    const CellPhoneOrder = model("Cellphone_order", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        cellphone_id: field.column(type.Uuid()),
+        status: field.column(pg.enum(CellphoneOrderStatus)),
+        // total
+        createdAt: field
+          .column(type.DateTime())
+          .default(now())
+          .onCreate(gen.now()),
+        updatedAt: field.column(type.temporal.UpdatedAt()),
+      },
+    });
+
+    return {
+      models: {
+        Brand,
+        Model,
+        ProblemName: ProblemName.relations({
+          problems: rel.hasMany(Problem, {
+            by: "problem_name_id",
+          }),
+        }),
+        Problem: Problem.relations({
+          problem: rel.belongsTo(ProblemName, {
+            from: "problem_name_id",
+            to: "id",
+          }),
+        }),
+        Cellphone: CellPhone.relations({
+          brand: rel
+            .belongsTo(Brand, {
+              from: "brand_id",
+              to: "id",
+            })
+            .sql({
+              fk: {
+                name: "cellphone_brand_fkey",
+              },
+            }),
+          model: rel
+            .belongsTo(Model, {
+              from: "model_id",
+              to: "id",
+            })
+            .sql({
+              fk: {
+                name: "cellphone_model_fkey",
+              },
+            }),
+          problems: rel.hasMany(Problem, {
+            by: "cellphone_id",
+          }),
+        }),
+
+        Fix: Fix.relations({
+          phone: rel.belongsTo(CellPhone, {
+            from: "cellphone_id",
+            to: "id",
+          }),
+          problem: rel.belongsTo(Problem, {
+            from: "problem_name_id",
+            to: "id",
+          }),
+        }),
+        CellPhoneOrder: CellPhoneOrder.relations({
+          phone: rel
+            .belongsTo(CellPhone, { from: "cellphone_id", to: "id" })
+            .sql({
+              fk: {
+                name: "cellphoneorder_phone_fkey",
+              },
+            }),
+        }),
+      },
+    };
+  },
+);
