@@ -38,7 +38,9 @@ export const contract = defineContract(
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         name: field.column(type.String()),
       },
-    });
+    }).sql(({ cols }) => ({
+      indexes: [fullTextIndex(cols.name, { name: "model_searcb" })],
+    }));
     const ProblemName = model("ProblemName", {
       fields: {
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),

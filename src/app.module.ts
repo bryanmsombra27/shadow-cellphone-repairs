@@ -3,9 +3,10 @@ import { AppController } from "./app.controller";
 
 import { UsersController } from "./users.controller";
 import { ModelModule } from './model/model.module.js';
+import { BrandModule } from './brand/brand.module.js';
 
 @Module({
-  imports: [ModelModule],
+  imports: [ModelModule, BrandModule],
   controllers: [AppController, UsersController],
   providers: [],
 })

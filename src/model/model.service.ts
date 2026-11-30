@@ -74,7 +74,7 @@ export class ModelService {
     });
 
     return {
-      message: "Modelo actualiazdo con exito!",
+      message: "Modelo actualizado con exito!",
       model: updateModel,
     };
   }
