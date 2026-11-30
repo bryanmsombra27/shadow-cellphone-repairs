@@ -4,12 +4,32 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "Post": {
-      "model": "Post",
+    "Brand": {
+      "model": "Brand",
       "namespace": "public"
     },
-    "User": {
-      "model": "User",
+    "CellPhoneOrder": {
+      "model": "CellPhoneOrder",
+      "namespace": "public"
+    },
+    "Cellphone": {
+      "model": "Cellphone",
+      "namespace": "public"
+    },
+    "Fix": {
+      "model": "Fix",
+      "namespace": "public"
+    },
+    "Model": {
+      "model": "Model",
+      "namespace": "public"
+    },
+    "Problem": {
+      "model": "Problem",
+      "namespace": "public"
+    },
+    "ProblemName": {
+      "model": "ProblemName",
       "namespace": "public"
     }
   },
@@ -17,19 +37,43 @@
     "namespaces": {
       "public": {
         "models": {
-          "Post": {
+          "Brand": {
             "fields": {
-              "authorId": {
+              "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
-              "content": {
-                "nullable": true,
+              "name": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Brand"
+            }
+          },
+          "CellPhoneOrder": {
+            "fields": {
+              "cellphone_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -50,10 +94,97 @@
                   "kind": "scalar"
                 }
               },
-              "title": {
+              "status": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "CellphoneOrderStatus"
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "phone": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cellphone_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cellphone",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cellphone_id": {
+                  "column": "cellphone_id"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "CellPhoneOrder"
+            }
+          },
+          "Cellphone": {
+            "fields": {
+              "brand_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "model_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -69,30 +200,58 @@
               }
             },
             "relations": {
-              "author": {
+              "brand": {
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "authorId"
+                    "brand_id"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "User",
+                  "model": "Brand",
+                  "namespace": "public"
+                }
+              },
+              "model": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "model_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Model",
+                  "namespace": "public"
+                }
+              },
+              "problems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cellphone_id"
+                  ]
+                },
+                "to": {
+                  "model": "Problem",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "authorId": {
-                  "column": "authorId"
-                },
-                "content": {
-                  "column": "content"
+                "brand_id": {
+                  "column": "brand_id"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -100,30 +259,232 @@
                 "id": {
                   "column": "id"
                 },
-                "title": {
-                  "column": "title"
+                "model_id": {
+                  "column": "model_id"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
-              "table": "Post"
+              "table": "Cellphone"
             }
           },
-          "User": {
+          "Fix": {
             "fields": {
-              "createdAt": {
+              "cellphone_id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-date@1",
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "mercado": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "problem_name_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "tutorial": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "phone": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cellphone_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cellphone",
+                  "namespace": "public"
+                }
+              },
+              "problem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "problem_name_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Problem",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cellphone_id": {
+                  "column": "cellphone_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mercado": {
+                  "column": "mercado"
+                },
+                "problem_name_id": {
+                  "column": "problem_name_id"
+                },
+                "tutorial": {
+                  "column": "tutorial"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Fix"
+            }
+          },
+          "Model": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Model"
+            }
+          },
+          "Problem": {
+            "fields": {
+              "cellphone_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "problem_name_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
                   "kind": "scalar",
                   "typeParams": {
-                    "precision": 3
+                    "typeName": "ProblemStatus"
                   }
                 }
               },
-              "email": {
+              "user_comments": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "problem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "problem_name_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProblemName",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cellphone_id": {
+                  "column": "cellphone_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "problem_name_id": {
+                  "column": "problem_name_id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "user_comments": {
+                  "column": "user_comments"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Problem"
+            }
+          },
+          "ProblemName": {
+            "fields": {
+              "description": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -138,24 +499,7 @@
                 }
               },
               "name": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
                 "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "username": {
-                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -163,45 +507,36 @@
               }
             },
             "relations": {
-              "posts": {
+              "problems": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "authorId"
+                    "problem_name_id"
                   ]
                 },
                 "to": {
-                  "model": "Post",
+                  "model": "Problem",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "email": {
-                  "column": "email"
+                "description": {
+                  "column": "description"
                 },
                 "id": {
                   "column": "id"
                 },
                 "name": {
                   "column": "name"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "username": {
-                  "column": "username"
                 }
               },
               "namespaceId": "public",
-              "table": "User"
+              "table": "ProblemName"
             }
           }
         }
@@ -212,18 +547,77 @@
     "namespaces": {
       "public": {
         "entries": {
+          "native_enum": {
+            "CellphoneOrderStatus": {
+              "kind": "postgres-enum",
+              "members": [
+                "Pendiente",
+                "En reparación",
+                "Reparado",
+                "Cancelado",
+                "Entregado",
+                "Pagado"
+              ],
+              "typeName": "CellphoneOrderStatus"
+            },
+            "ProblemStatus": {
+              "kind": "postgres-enum",
+              "members": [
+                "Pendiente",
+                "En reparación",
+                "Reparado",
+                "Cancelado"
+              ],
+              "typeName": "ProblemStatus"
+            }
+          },
           "table": {
-            "Post": {
+            "Brand": {
               "columns": {
-                "authorId": {
+                "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "content": {
+                "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "name"
+                  ],
+                  "name": "brand_searcb_139e2a64",
+                  "options": {
+                    "language": "english",
+                    "weightGroups": [
+                      [
+                        "name"
+                      ]
+                    ]
+                  },
+                  "prefix": "brand_searcb",
+                  "type": "fullText",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "CellPhoneOrder": {
+              "columns": {
+                "cellphone_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -242,9 +636,95 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "title": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                "status": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "CellphoneOrderStatus"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CellphoneOrderStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CellPhoneOrder_cellphone_id_idx_c8e876a3"
+                  },
+                  "name": "cellphoneorder_phone_fkey",
+                  "source": {
+                    "columns": [
+                      "cellphone_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "CellPhoneOrder"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cellphone"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cellphone_id"
+                  ],
+                  "name": "CellPhoneOrder_cellphone_id_idx_c8e876a3",
+                  "prefix": "CellPhoneOrder_cellphone_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Cellphone": {
+              "columns": {
+                "brand_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "model_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -254,6 +734,119 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Cellphone_brand_id_idx_59ec1fe6"
+                  },
+                  "name": "cellphone_brand_fkey",
+                  "source": {
+                    "columns": [
+                      "brand_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cellphone"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Brand"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Cellphone_model_id_idx_1531186e"
+                  },
+                  "name": "cellphone_model_fkey",
+                  "source": {
+                    "columns": [
+                      "model_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Cellphone"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Model"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "brand_id"
+                  ],
+                  "name": "Cellphone_brand_id_idx_59ec1fe6",
+                  "prefix": "Cellphone_brand_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "model_id"
+                  ],
+                  "name": "Cellphone_model_id_idx_1531186e",
+                  "prefix": "Cellphone_model_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Fix": {
+              "checks": [
+                {
+                  "expression": "array_position(\"mercado\", NULL) IS NULL",
+                  "name": "Fix_mercado_elem_not_null_d3be7a39",
+                  "prefix": "Fix_mercado_elem_not_null"
+                },
+                {
+                  "expression": "array_position(\"tutorial\", NULL) IS NULL",
+                  "name": "Fix_tutorial_elem_not_null_b2c413fb",
+                  "prefix": "Fix_tutorial_elem_not_null"
+                }
+              ],
+              "columns": {
+                "cellphone_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "mercado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "problem_name_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "tutorial": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -265,21 +858,77 @@
               },
               "uniques": []
             },
-            "User": {
+            "Model": {
               "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Problem": {
+              "columns": {
+                "cellphone_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "problem_name_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
                   "nullable": false,
                   "typeParams": {
-                    "precision": 3
+                    "typeName": "ProblemStatus"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ProblemStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
                   }
                 },
-                "email": {
+                "user_comments": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ProblemName": {
+              "columns": {
+                "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -292,20 +941,7 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "username": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -315,12 +951,28 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "email"
-                  ]
-                }
+              "uniques": []
+            }
+          },
+          "valueSet": {
+            "CellphoneOrderStatus": {
+              "kind": "valueSet",
+              "values": [
+                "Pendiente",
+                "En reparación",
+                "Reparado",
+                "Cancelado",
+                "Entregado",
+                "Pagado"
+              ]
+            },
+            "ProblemStatus": {
+              "kind": "valueSet",
+              "values": [
+                "Pendiente",
+                "En reparación",
+                "Reparado",
+                "Cancelado"
               ]
             }
           }
@@ -329,14 +981,25 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d901307c194c817cfa0a28ababa391bd1b2342a2ebb5f8ac3280534f2295f96f"
+    "storageHash": "6ea044b5c86ed8a50e560fea91e10c44fc310d7d14ece2ae8653bbd8c9e6b277"
   },
   "execution": {
-    "executionHash": "c478b201602051bfaeddbe71eb44664a34764bf959a3d00c206e7dcf71393533",
+    "executionHash": "540dd5e456d58141349f54df5a1edf656565256c40257275009f584d8f193586",
     "mutations": {
       "defaults": [
         {
           "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Brand",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "timestampNow",
             "kind": "generator",
             "params": {
@@ -344,7 +1007,7 @@
             }
           },
           "ref": {
-            "entry": "Post",
+            "entry": "CellPhoneOrder",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -355,7 +1018,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Post",
+            "entry": "CellPhoneOrder",
             "field": "id",
             "namespace": "public"
           }
@@ -376,7 +1039,7 @@
             }
           },
           "ref": {
-            "entry": "Post",
+            "entry": "CellPhoneOrder",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -390,7 +1053,7 @@
             }
           },
           "ref": {
-            "entry": "User",
+            "entry": "Cellphone",
             "field": "createdAt",
             "namespace": "public"
           }
@@ -401,7 +1064,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "User",
+            "entry": "Cellphone",
             "field": "id",
             "namespace": "public"
           }
@@ -422,8 +1085,52 @@
             }
           },
           "ref": {
-            "entry": "User",
+            "entry": "Cellphone",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Fix",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Model",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Problem",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProblemName",
+            "field": "id",
             "namespace": "public"
           }
         }

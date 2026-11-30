@@ -1,0 +1,202 @@
+#!/usr/bin/env -S node
+import type { Contract as End } from '../../snapshots/6ea044b5c86ed8a50e560fea91e10c44fc310d7d14ece2ae8653bbd8c9e6b277/contract';
+import endContract from '../../snapshots/6ea044b5c86ed8a50e560fea91e10c44fc310d7d14ece2ae8653bbd8c9e6b277/contract.json' with { type: 'json' };
+import type { Contract as Start } from '../../snapshots/d901307c194c817cfa0a28ababa391bd1b2342a2ebb5f8ac3280534f2295f96f/contract';
+import startContract from '../../snapshots/d901307c194c817cfa0a28ababa391bd1b2342a2ebb5f8ac3280534f2295f96f/contract.json' with { type: 'json' };
+import {
+  Migration,
+  MigrationCLI,
+  checkExpression,
+  col,
+  fn,
+  primaryKey,
+  sql,
+} from '@prisma/orm-postgres/migration';
+
+export default class M extends Migration<Start, End> {
+  override readonly startContractJson = startContract;
+  override readonly endContractJson = endContract;
+
+  override get operations() {
+    return [
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'CellphoneOrderStatus',
+        members: ['Pendiente', 'En reparación', 'Reparado', 'Cancelado', 'Entregado', 'Pagado'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'ProblemStatus',
+        members: ['Pendiente', 'En reparación', 'Reparado', 'Cancelado'],
+      }),
+      this.dropTable({ schema: 'public', table: 'Post' }),
+      this.dropTable({ schema: 'public', table: 'User' }),
+      this.createTable({
+        schema: 'public',
+        table: 'Brand',
+        columns: [
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'CellPhoneOrder',
+        columns: [
+          col('cellphone_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('createdAt', 'timestamptz(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('status', '"CellphoneOrderStatus"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'CellphoneOrderStatus' } },
+          }),
+          col('updatedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'Cellphone',
+        columns: [
+          col('brand_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('createdAt', 'timestamptz(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('model_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('updatedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'Fix',
+        columns: [
+          col('cellphone_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('mercado', 'text[]', {
+            notNull: true,
+            codecRef: { codecId: 'pg/text@1', many: true },
+          }),
+          col('problem_name_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('tutorial', 'text[]', {
+            notNull: true,
+            codecRef: { codecId: 'pg/text@1', many: true },
+          }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'Fix_mercado_elem_not_null_d3be7a39',
+            sql`array_position("mercado", NULL) IS NULL`,
+          ),
+          checkExpression(
+            'Fix_tutorial_elem_not_null_b2c413fb',
+            sql`array_position("tutorial", NULL) IS NULL`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'Model',
+        columns: [
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'Problem',
+        columns: [
+          col('cellphone_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('problem_name_id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('status', '"ProblemStatus"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'ProblemStatus' } },
+          }),
+          col('user_comments', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'ProblemName',
+        columns: [
+          col('description', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'uuid', { notNull: true, codecRef: { codecId: 'pg/uuid@1' } }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Brand',
+        index: 'brand_searcb_139e2a64',
+        expression: sql`to_tsvector('english', "name")`,
+        extras: { type: 'gin' },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'CellPhoneOrder',
+        index: 'CellPhoneOrder_cellphone_id_idx_c8e876a3',
+        columns: ['cellphone_id'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Cellphone',
+        index: 'Cellphone_brand_id_idx_59ec1fe6',
+        columns: ['brand_id'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Cellphone',
+        index: 'Cellphone_model_id_idx_1531186e',
+        columns: ['model_id'],
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'CellPhoneOrder',
+        foreignKey: {
+          name: 'cellphoneorder_phone_fkey',
+          columns: ['cellphone_id'],
+          references: { schema: 'public', table: 'Cellphone', columns: ['id'] },
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Cellphone',
+        foreignKey: {
+          name: 'cellphone_brand_fkey',
+          columns: ['brand_id'],
+          references: { schema: 'public', table: 'Brand', columns: ['id'] },
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Cellphone',
+        foreignKey: {
+          name: 'cellphone_model_fkey',
+          columns: ['model_id'],
+          references: { schema: 'public', table: 'Model', columns: ['id'] },
+        },
+      }),
+    ];
+  }
+}
+
+MigrationCLI.run(import.meta.url, M);

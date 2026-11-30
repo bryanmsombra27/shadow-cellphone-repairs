@@ -1,5 +1,6 @@
 import {
   defineContract,
+  fullTextIndex,
   nativeEnum,
   now,
   pg,
@@ -38,7 +39,7 @@ export const contract = defineContract(
         name: field.column(type.String()),
       },
     });
-    const ProblemName = model("Problem_name", {
+    const ProblemName = model("ProblemName", {
       fields: {
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         name: field.column(type.String()),
@@ -78,7 +79,7 @@ export const contract = defineContract(
       },
     });
 
-    const CellPhoneOrder = model("Cellphone_order", {
+    const CellPhoneOrder = model("CellPhoneOrder", {
       fields: {
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         cellphone_id: field.column(type.Uuid()),
@@ -94,7 +95,9 @@ export const contract = defineContract(
 
     return {
       models: {
-        Brand,
+        Brand: Brand.sql(({ cols }) => ({
+          indexes: [fullTextIndex(cols.name, { name: "brand_searcb" })],
+        })),
         Model,
         ProblemName: ProblemName.relations({
           problems: rel.hasMany(Problem, {
