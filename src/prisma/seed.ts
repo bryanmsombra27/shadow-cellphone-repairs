@@ -1,21 +1,14 @@
 import { db } from "./db.ts";
 
-const users = [
-  { email: "alice@prisma.io", username: "alice", name: "Alice" },
-  { email: "bob@prisma.io", username: "bob", name: "Bob" },
-  { email: "carol@prisma.io", username: "carol", name: "Carol" },
-];
+const brands = [{ name: "HONOR" }, { name: "Motorola" }];
+
+const models = [{ name: "TFY-LX3" }];
 
 let pendingSeed: Promise<void> | undefined;
 
 async function runSeed(): Promise<void> {
-  for (const user of users) {
-    await db.orm.public.User.upsert({
-      create: user,
-      update: {},
-      conflictOn: { email: user.email },
-    });
-  }
+  await db.orm.public.Brand.createAll(brands);
+  await db.orm.public.Model.createAll(models);
 }
 
 export function seed(): Promise<void> {
