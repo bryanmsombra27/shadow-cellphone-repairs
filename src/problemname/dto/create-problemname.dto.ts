@@ -5,7 +5,7 @@ export class CreateProblemnameDto {
   @IsString()
   name!: string;
 
-  @IsOptional()
   @IsNotEmpty()
+  @IsString()
   description!: string;
 }

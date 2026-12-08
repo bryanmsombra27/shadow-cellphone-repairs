@@ -2,7 +2,7 @@ import { db } from "./db.ts";
 
 const brands = [{ name: "HONOR" }, { name: "Motorola" }];
 
-const models = [{ name: "TFY-LX3" }];
+const models = [{ name: "TFY-LX3" }, { name: "One funsion +" }];
 
 let pendingSeed: Promise<void> | undefined;
 

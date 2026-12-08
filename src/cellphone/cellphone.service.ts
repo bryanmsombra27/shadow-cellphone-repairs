@@ -15,10 +15,12 @@ export class CellphoneService {
   async create(createCellphoneDto: CreateCellphoneDto) {
     const { brand_id, model_id } = createCellphoneDto;
 
-    const cellphone = await this.db.Cellphone.create({
-      brand_id,
-      model_id,
-    });
+    const cellphone = await this.db.Cellphone.include("brand")
+      .include("model")
+      .create({
+        brand_id,
+        model_id,
+      });
     if (!cellphone)
       throw new BadRequestException("No fue posible crear el telefono");
 
@@ -48,7 +50,7 @@ export class CellphoneService {
       // cellphone.where((mod) => mod.name.fullTextMatches(q));
     }
 
-    const cellphones = await cellphone.all();
+    const cellphones = await cellphone.include("brand").include("model").all();
     const { total } = await cellphone.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
@@ -63,7 +65,10 @@ export class CellphoneService {
   }
 
   async findOne(id: string) {
-    const cellphone = await this.db.Cellphone.where({ id }).first();
+    const cellphone = await this.db.Cellphone.include("brand")
+      .include("model")
+      .where({ id })
+      .first();
 
     if (!cellphone) throw new NotFoundException("No se encontro el telefono");
 
@@ -73,10 +78,13 @@ export class CellphoneService {
   async update(id: string, updateCellphoneDto: UpdateCellphoneDto) {
     const cellphone = await this.findOne(id);
 
-    const updatedPhone = await this.db.Cellphone.where({ id }).update({
-      brand_id: updateCellphoneDto.brand_id ?? cellphone.brand_id,
-      model_id: updateCellphoneDto.model_id ?? cellphone.model_id,
-    });
+    const updatedPhone = await this.db.Cellphone.include("brand")
+      .include("model")
+      .where({ id })
+      .update({
+        brand_id: updateCellphoneDto.brand_id ?? cellphone.brand_id,
+        model_id: updateCellphoneDto.model_id ?? cellphone.model_id,
+      });
     if (!updatedPhone)
       throw new BadRequestException("No fue posible actualizar el telefono");
 
@@ -89,7 +97,10 @@ export class CellphoneService {
   async remove(id: string) {
     await this.findOne(id);
 
-    const cellphone = await this.db.Cellphone.where({ id }).delete();
+    const cellphone = await this.db.Cellphone.include("brand")
+      .include("model")
+      .where({ id })
+      .delete();
 
     return {
       message: "telefono eliminado con exito!",

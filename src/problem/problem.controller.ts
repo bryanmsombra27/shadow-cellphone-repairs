@@ -6,10 +6,12 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from "@nestjs/common";
 import { ProblemService } from "./problem.service.js";
 import { CreateProblemDto } from "./dto/create-problem.dto.js";
 import { UpdateProblemDto } from "./dto/update-problem.dto.js";
+import type { PaginationDto } from "../common/pagination.dto.js";
 
 @Controller("problem")
 export class ProblemController {
@@ -21,8 +23,8 @@ export class ProblemController {
   }
 
   @Get()
-  findAll() {
-    return this.problemService.findAll();
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.problemService.findAll(paginationDto);
   }
 
   @Get(":id")

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6ea044b5c86ed8a50e560fea91e10c44fc310d7d14ece2ae8653bbd8c9e6b277'>;
+  StorageHashBase<'a20b9368553c9ac738f2403154fabf5f946079beee48d3c73b4f89b1cebfbc16'>;
 export type ExecutionHash =
   ExecutionHashBase<'540dd5e456d58141349f54df5a1edf656565256c40257275009f584d8f193586'>;
 export type ProfileHash =
@@ -386,8 +386,9 @@ export namespace Models {
     problem_name_id: FieldOutputTypes['public']['Problem']['problem_name_id'];
     status: FieldOutputTypes['public']['Problem']['status'];
     user_comments: FieldOutputTypes['public']['Problem']['user_comments'];
+    cellPhone: public_Cellphone;
     problem: public_ProblemName;
-    readonly [RelationKeys]?: 'problem';
+    readonly [RelationKeys]?: 'cellPhone' | 'problem';
   };
   export type public_ProblemName = {
     description: FieldOutputTypes['public']['ProblemName']['description'];
@@ -659,7 +660,19 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'model_searcb_139e2a64';
+                  readonly prefix: 'model_searcb';
+                  readonly columns: readonly ['name'];
+                  readonly unique: false;
+                  readonly type: 'fullText';
+                  readonly options: {
+                    readonly language: 'english';
+                    readonly weightGroups: readonly [readonly ['name']];
+                  };
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly Problem: {
@@ -724,7 +737,19 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'problem_name_searcb_139e2a64';
+                  readonly prefix: 'problem_name_searcb';
+                  readonly columns: readonly ['name'];
+                  readonly unique: false;
+                  readonly type: 'fullText';
+                  readonly options: {
+                    readonly language: 'english';
+                    readonly weightGroups: readonly [readonly ['name']];
+                  };
+                },
+              ];
               foreignKeys: readonly [];
             };
           };
@@ -1047,6 +1072,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly cellPhone: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Cellphone';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['cellphone_id'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly problem: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

@@ -443,6 +443,22 @@
               }
             },
             "relations": {
+              "cellPhone": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cellphone_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cellphone",
+                  "namespace": "public"
+                }
+              },
               "problem": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -872,7 +888,25 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "name"
+                  ],
+                  "name": "model_searcb_139e2a64",
+                  "options": {
+                    "language": "english",
+                    "weightGroups": [
+                      [
+                        "name"
+                      ]
+                    ]
+                  },
+                  "prefix": "model_searcb",
+                  "type": "fullText",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -945,7 +979,25 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "name"
+                  ],
+                  "name": "problem_name_searcb_139e2a64",
+                  "options": {
+                    "language": "english",
+                    "weightGroups": [
+                      [
+                        "name"
+                      ]
+                    ]
+                  },
+                  "prefix": "problem_name_searcb",
+                  "type": "fullText",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -981,7 +1033,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6ea044b5c86ed8a50e560fea91e10c44fc310d7d14ece2ae8653bbd8c9e6b277"
+    "storageHash": "a20b9368553c9ac738f2403154fabf5f946079beee48d3c73b4f89b1cebfbc16"
   },
   "execution": {
     "executionHash": "540dd5e456d58141349f54df5a1edf656565256c40257275009f584d8f193586",

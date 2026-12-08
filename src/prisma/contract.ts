@@ -113,6 +113,10 @@ export const contract = defineContract(
             from: "problem_name_id",
             to: "id",
           }),
+          cellPhone: rel.belongsTo(CellPhone, {
+            from: "cellphone_id",
+            to: "id",
+          }),
         }),
         Cellphone: CellPhone.relations({
           brand: rel

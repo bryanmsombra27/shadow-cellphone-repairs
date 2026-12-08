@@ -84,8 +84,12 @@ export class FixService {
     const fixUpdated = await this.db.Fix.where({ id }).update({
       cellphone_id: updateFixDto.cellphone_id ?? fix.cellphone_id,
       problem_name_id: updateFixDto.problem_name_id ?? fix.problem_name_id,
-      tutorial: updateFixDto.tutorial ?? fix.tutorial,
-      mercado: updateFixDto.mercado ?? fix.mercado,
+      tutorial: updateFixDto.tutorial
+        ? [...updateFixDto.tutorial, ...fix.tutorial]
+        : fix.tutorial,
+      mercado: updateFixDto.mercado
+        ? [...updateFixDto.mercado, ...fix.mercado]
+        : fix.mercado,
     });
 
     if (!fixUpdated)

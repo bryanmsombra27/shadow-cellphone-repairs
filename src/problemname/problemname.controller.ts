@@ -13,7 +13,7 @@ import { CreateProblemnameDto } from "./dto/create-problemname.dto.js";
 import { UpdateProblemnameDto } from "./dto/update-problemname.dto.js";
 import type { PaginationDto } from "../common/pagination.dto.js";
 
-@Controller("problemname")
+@Controller("problem-name")
 export class ProblemnameController {
   constructor(private readonly problemnameService: ProblemnameService) {}
 
