@@ -9,9 +9,11 @@ import { CellphoneModule } from './cellphone/cellphone.module.js';
 import { ProblemModule } from './problem/problem.module.js';
 import { FixModule } from './fix/fix.module.js';
 import { CellphoneorderModule } from './cellphoneorder/cellphoneorder.module.js';
+import { TutorialModule } from './tutorial/tutorial.module.js';
+import { CellphonePartModule } from './cellphone-part/cellphone-part.module.js';
 
 @Module({
-  imports: [ModelModule, BrandModule, ProblemnameModule, CellphoneModule, ProblemModule, FixModule, CellphoneorderModule],
+  imports: [ModelModule, BrandModule, ProblemnameModule, CellphoneModule, ProblemModule, FixModule, CellphoneorderModule, TutorialModule, CellphonePartModule],
   controllers: [AppController, UsersController],
   providers: [],
 })

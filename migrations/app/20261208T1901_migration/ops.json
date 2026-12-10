@@ -1,0 +1,369 @@
+[
+  {
+    "id": "dropTable.Fix",
+    "label": "Drop table \"Fix\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Fix"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Fix\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Fix\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Fix\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"Fix\"",
+        "sql": "DROP TABLE \"public\".\"Fix\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Fix\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Fix\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Fix\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CellphonePart",
+    "label": "Create table \"CellphonePart\"",
+    "summary": "Creates table \"CellphonePart\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CellphonePart"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CellphonePart\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"CellphonePart\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CellphonePart\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CellphonePart\"",
+        "sql": "CREATE TABLE \"public\".\"CellphonePart\" (\n  \"cellphone_id\" uuid NOT NULL,\n  \"cellphone_part_purchase\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"problem_name_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CellphonePart\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"CellphonePart\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CellphonePart\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Tutorial",
+    "label": "Create table \"Tutorial\"",
+    "summary": "Creates table \"Tutorial\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Tutorial"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Tutorial\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Tutorial\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Tutorial\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Tutorial\"",
+        "sql": "CREATE TABLE \"public\".\"Tutorial\" (\n  \"cellphone_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"problem_name_id\" uuid NOT NULL,\n  \"tutorial\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Tutorial\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Tutorial\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Tutorial\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Problem.user_comments",
+    "label": "Drop NOT NULL on \"Problem\".\"user_comments\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "user_comments",
+        "table": "Problem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"user_comments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Problem",
+          "user_comments"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"user_comments\" on \"Problem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"user_comments\"",
+        "sql": "ALTER TABLE \"public\".\"Problem\" ALTER COLUMN \"user_comments\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"user_comments\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Problem",
+          "user_comments",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.CellPhoneOrder.repair_price",
+    "label": "Add column repair_price to CellPhoneOrder",
+    "summary": "Adds column repair_price to table CellPhoneOrder",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "CellPhoneOrder"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"repair_price\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CellPhoneOrder",
+          "repair_price"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"repair_price\" on \"CellPhoneOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"repair_price\"",
+        "sql": "ALTER TABLE \"public\".\"CellPhoneOrder\" ADD COLUMN \"repair_price\" numeric(12,2) DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"repair_price\"",
+        "sql": "ALTER TABLE \"public\".\"CellPhoneOrder\" ALTER COLUMN \"repair_price\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"repair_price\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "CellPhoneOrder",
+          "repair_price"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"repair_price\" on \"CellPhoneOrder\""
+        }
+      },
+      {
+        "description": "verify column \"repair_price\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "CellPhoneOrder",
+          "repair_price",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"repair_price\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "CellPhoneOrder",
+          "repair_price"
+        ]
+      },
+      {
+        "description": "verify column \"repair_price\" has type \"numeric(12,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "CellPhoneOrder",
+          "repair_price",
+          "numeric(12,2)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Model.model_searcb_139e2a64",
+    "label": "Create index \"model_searcb_139e2a64\" on \"Model\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "model_searcb_139e2a64",
+        "table": "Model"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"model_searcb_139e2a64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"model_searcb_139e2a64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"model_searcb_139e2a64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"model_searcb_139e2a64\"",
+        "sql": "CREATE INDEX \"model_searcb_139e2a64\" ON \"public\".\"Model\" USING \"gin\" (to_tsvector('english', \"name\"))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"model_searcb_139e2a64\" exists on \"Model\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"model_searcb_139e2a64\"",
+          "i",
+          "I",
+          "\"public\".\"Model\"",
+          "gin"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProblemName.problem_name_searcb_139e2a64",
+    "label": "Create index \"problem_name_searcb_139e2a64\" on \"ProblemName\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "problem_name_searcb_139e2a64",
+        "table": "ProblemName"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"problem_name_searcb_139e2a64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"problem_name_searcb_139e2a64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"problem_name_searcb_139e2a64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"problem_name_searcb_139e2a64\"",
+        "sql": "CREATE INDEX \"problem_name_searcb_139e2a64\" ON \"public\".\"ProblemName\" USING \"gin\" (to_tsvector('english', \"name\"))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"problem_name_searcb_139e2a64\" exists on \"ProblemName\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"problem_name_searcb_139e2a64\"",
+          "i",
+          "I",
+          "\"public\".\"ProblemName\"",
+          "gin"
+        ]
+      }
+    ]
+  }
+]

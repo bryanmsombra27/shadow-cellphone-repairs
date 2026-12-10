@@ -17,6 +17,8 @@ export class CellphoneService {
 
     const cellphone = await this.db.Cellphone.include("brand")
       .include("model")
+      .include("tutorials")
+      .include("cellphone_parts")
       .create({
         brand_id,
         model_id,
@@ -50,7 +52,12 @@ export class CellphoneService {
       // cellphone.where((mod) => mod.name.fullTextMatches(q));
     }
 
-    const cellphones = await cellphone.include("brand").include("model").all();
+    const cellphones = await cellphone
+      .include("brand")
+      .include("model")
+      .include("tutorials")
+      .include("cellphone_parts")
+      .all();
     const { total } = await cellphone.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
@@ -67,6 +74,8 @@ export class CellphoneService {
   async findOne(id: string) {
     const cellphone = await this.db.Cellphone.include("brand")
       .include("model")
+      .include("tutorials")
+      .include("cellphone_parts")
       .where({ id })
       .first();
 
@@ -80,6 +89,8 @@ export class CellphoneService {
 
     const updatedPhone = await this.db.Cellphone.include("brand")
       .include("model")
+      .include("tutorials")
+      .include("cellphone_parts")
       .where({ id })
       .update({
         brand_id: updateCellphoneDto.brand_id ?? cellphone.brand_id,
@@ -99,6 +110,8 @@ export class CellphoneService {
 
     const cellphone = await this.db.Cellphone.include("brand")
       .include("model")
+      .include("tutorials")
+      .include("cellphone_parts")
       .where({ id })
       .delete();
 

@@ -55,17 +55,32 @@ export const contract = defineContract(
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         problem_name_id: field.column(type.Uuid()),
         cellphone_id: field.column(type.Uuid()),
-        user_comments: field.column(type.String()),
+        user_comments: field.column(type.String()).optional(),
         status: field.column(pg.enum(ProblemStatus)),
+        fix_start: field
+          .column(type.DateTime())
+          .default(now())
+          .onCreate(gen.now()),
+        fix_end: field.column(type.temporal.UpdatedAt()),
       },
     });
-    const Fix = model("Fix", {
+
+    const Tutorial = model("Tutorial", {
       fields: {
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         problem_name_id: field.column(type.Uuid()),
         cellphone_id: field.column(type.Uuid()),
-        tutorial: field.column(type.String()).many(),
-        mercado: field.column(type.String()).many(),
+        tutorial: field.column(type.String()),
+        notes: field.column(type.String()).optional(),
+      },
+    });
+    const CellphonePart = model("CellphonePart", {
+      fields: {
+        id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
+        problem_name_id: field.column(type.Uuid()),
+        cellphone_id: field.column(type.Uuid()),
+        cellphone_part_purchase: field.column(type.String()),
+        notes: field.column(type.String()).optional(),
       },
     });
 
@@ -88,7 +103,7 @@ export const contract = defineContract(
         id: field.column(type.Uuid()).id().onCreate(gen.uuid(7)),
         cellphone_id: field.column(type.Uuid()),
         status: field.column(pg.enum(CellphoneOrderStatus)),
-        // total
+        repair_price: field.column(type.Decimal({ precision: 12, scale: 2 })),
         createdAt: field
           .column(type.DateTime())
           .default(now())
@@ -142,18 +157,15 @@ export const contract = defineContract(
           problems: rel.hasMany(Problem, {
             by: "cellphone_id",
           }),
+
+          tutorials: rel.hasMany(Tutorial, {
+            by: "cellphone_id",
+          }),
+          cellphone_parts: rel.hasMany(CellphonePart, {
+            by: "cellphone_id",
+          }),
         }),
 
-        Fix: Fix.relations({
-          phone: rel.belongsTo(CellPhone, {
-            from: "cellphone_id",
-            to: "id",
-          }),
-          problem: rel.belongsTo(Problem, {
-            from: "problem_name_id",
-            to: "id",
-          }),
-        }),
         CellPhoneOrder: CellPhoneOrder.relations({
           phone: rel
             .belongsTo(CellPhone, { from: "cellphone_id", to: "id" })
@@ -162,6 +174,29 @@ export const contract = defineContract(
                 name: "cellphoneorder_phone_fkey",
               },
             }),
+        }),
+
+        Tutorial: Tutorial.relations({
+          phone: rel.belongsTo(CellPhone, {
+            from: "cellphone_id",
+            to: "id",
+          }),
+
+          problem: rel.belongsTo(ProblemName, {
+            from: "problem_name_id",
+            to: "id",
+          }),
+        }),
+        CellphonePart: CellphonePart.relations({
+          phone: rel.belongsTo(CellPhone, {
+            from: "cellphone_id",
+            to: "id",
+          }),
+
+          problem: rel.belongsTo(ProblemName, {
+            from: "problem_name_id",
+            to: "id",
+          }),
         }),
       },
     };

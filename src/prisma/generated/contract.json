@@ -16,8 +16,8 @@
       "model": "Cellphone",
       "namespace": "public"
     },
-    "Fix": {
-      "model": "Fix",
+    "CellphonePart": {
+      "model": "CellphonePart",
       "namespace": "public"
     },
     "Model": {
@@ -30,6 +30,10 @@
     },
     "ProblemName": {
       "model": "ProblemName",
+      "namespace": "public"
+    },
+    "Tutorial": {
+      "model": "Tutorial",
       "namespace": "public"
     }
   },
@@ -94,6 +98,17 @@
                   "kind": "scalar"
                 }
               },
+              "repair_price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -143,6 +158,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "repair_price": {
+                  "column": "repair_price"
                 },
                 "status": {
                   "column": "status"
@@ -216,6 +234,21 @@
                   "namespace": "public"
                 }
               },
+              "cellphone_parts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cellphone_id"
+                  ]
+                },
+                "to": {
+                  "model": "CellphonePart",
+                  "namespace": "public"
+                }
+              },
               "model": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -246,6 +279,21 @@
                   "model": "Problem",
                   "namespace": "public"
                 }
+              },
+              "tutorials": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cellphone_id"
+                  ]
+                },
+                "to": {
+                  "model": "Tutorial",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -270,12 +318,19 @@
               "table": "Cellphone"
             }
           },
-          "Fix": {
+          "CellphonePart": {
             "fields": {
               "cellphone_id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "cellphone_part_purchase": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -286,11 +341,8 @@
                   "kind": "scalar"
                 }
               },
-              "mercado": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
+              "notes": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -300,16 +352,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "tutorial": {
-                "many": {
-                  "elementNullable": false
-                },
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               }
@@ -343,7 +385,7 @@
                   ]
                 },
                 "to": {
-                  "model": "Problem",
+                  "model": "ProblemName",
                   "namespace": "public"
                 }
               }
@@ -353,21 +395,21 @@
                 "cellphone_id": {
                   "column": "cellphone_id"
                 },
+                "cellphone_part_purchase": {
+                  "column": "cellphone_part_purchase"
+                },
                 "id": {
                   "column": "id"
                 },
-                "mercado": {
-                  "column": "mercado"
+                "notes": {
+                  "column": "notes"
                 },
                 "problem_name_id": {
                   "column": "problem_name_id"
-                },
-                "tutorial": {
-                  "column": "tutorial"
                 }
               },
               "namespaceId": "public",
-              "table": "Fix"
+              "table": "CellphonePart"
             }
           },
           "Model": {
@@ -435,7 +477,7 @@
                 }
               },
               "user_comments": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -554,6 +596,100 @@
               "namespaceId": "public",
               "table": "ProblemName"
             }
+          },
+          "Tutorial": {
+            "fields": {
+              "cellphone_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "problem_name_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "tutorial": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "phone": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cellphone_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cellphone",
+                  "namespace": "public"
+                }
+              },
+              "problem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "problem_name_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProblemName",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cellphone_id": {
+                  "column": "cellphone_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "problem_name_id": {
+                  "column": "problem_name_id"
+                },
+                "tutorial": {
+                  "column": "tutorial"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Tutorial"
+            }
           }
         }
       }
@@ -651,6 +787,15 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "repair_price": {
+                  "codecId": "pg/numeric@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
                 },
                 "status": {
                   "codecId": "pg/enum@1",
@@ -819,23 +964,16 @@
               },
               "uniques": []
             },
-            "Fix": {
-              "checks": [
-                {
-                  "expression": "array_position(\"mercado\", NULL) IS NULL",
-                  "name": "Fix_mercado_elem_not_null_d3be7a39",
-                  "prefix": "Fix_mercado_elem_not_null"
-                },
-                {
-                  "expression": "array_position(\"tutorial\", NULL) IS NULL",
-                  "name": "Fix_tutorial_elem_not_null_b2c413fb",
-                  "prefix": "Fix_tutorial_elem_not_null"
-                }
-              ],
+            "CellphonePart": {
               "columns": {
                 "cellphone_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "cellphone_part_purchase": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "id": {
@@ -843,25 +981,14 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
-                "mercado": {
+                "notes": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
-                  "nullable": false
+                  "nullable": true
                 },
                 "problem_name_id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "tutorial": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "many": {
-                    "elementNullable": false
-                  },
                   "nullable": false
                 }
               },
@@ -948,7 +1075,7 @@
                 "user_comments": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -1004,6 +1131,43 @@
                 ]
               },
               "uniques": []
+            },
+            "Tutorial": {
+              "columns": {
+                "cellphone_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "problem_name_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "tutorial": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -1033,10 +1197,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a20b9368553c9ac738f2403154fabf5f946079beee48d3c73b4f89b1cebfbc16"
+    "storageHash": "98800818dab21d82b4eb5c1bb9fa2b371d3b2bcfc81903d5d02b47445599a295"
   },
   "execution": {
-    "executionHash": "540dd5e456d58141349f54df5a1edf656565256c40257275009f584d8f193586",
+    "executionHash": "619edd2a48472f2ee4491f67ef6afa8fa0c9a8991f5d637958ecf3f323fc9822",
     "mutations": {
       "defaults": [
         {
@@ -1148,7 +1312,7 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Fix",
+            "entry": "CellphonePart",
             "field": "id",
             "namespace": "public"
           }
@@ -1182,6 +1346,17 @@
           },
           "ref": {
             "entry": "ProblemName",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Tutorial",
             "field": "id",
             "namespace": "public"
           }
