@@ -15,7 +15,7 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: "http://localhost:5173",
+    origin: ["http://localhost:5173", "http://localhost"],
   });
 
   const rawPort = (process.env.PORT ?? "").trim();
@@ -23,7 +23,7 @@ async function bootstrap() {
   const port =
     Number.isFinite(parsedPort) && parsedPort >= 0 && parsedPort <= 65535
       ? parsedPort
-      : 3000;
+      : 3005;
   await app.listen(port);
   console.log(`Server running at http://localhost:${port}`);
 }
