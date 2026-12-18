@@ -40,12 +40,8 @@ export class ModelService {
       model.offset(+offset);
     }
 
-    if (search! == "") {
-      const q = websearchToTsquery(search);
-      model.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const models = await model.all();
+    const models =
+      search != "" ? await this.handleSearch(search) : await model.all();
     const { total } = await model.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
@@ -88,5 +84,14 @@ export class ModelService {
       message: "Modelo eliminado con exito!",
       model,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.Model.where((mod) => mod.name.fullTextMatches(q))
+        .all()
+        .toArray();
+    }
   }
 }

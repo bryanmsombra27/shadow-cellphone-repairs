@@ -47,12 +47,8 @@ export class ProblemnameService {
       problemName.offset(+offset);
     }
 
-    if (search! == "") {
-      const q = websearchToTsquery(search);
-      problemName.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const problemNames = await problemName.all();
+    const problemNames =
+      search != "" ? await this.handleSearch(search) : await problemName.all();
     const { total } = await problemName.aggregate((m) => ({
       total: m.count(),
     }));
@@ -98,5 +94,14 @@ export class ProblemnameService {
       message: "Nombre del problema eliminado con exito",
       problemName,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.ProblemName.where((mod) => mod.name.fullTextMatches(q))
+        .all()
+        .toArray();
+    }
   }
 }

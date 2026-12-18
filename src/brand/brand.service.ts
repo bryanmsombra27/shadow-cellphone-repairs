@@ -28,6 +28,7 @@ export class BrandService {
     const limit = paginationDto.limit ?? 10;
     const search = paginationDto.search ?? "";
     const brand = this.db.Brand;
+    console.log(search, "BUSQUEDA DE MARCA");
 
     if (limit > 0) {
       brand.limit(+limit);
@@ -38,12 +39,8 @@ export class BrandService {
       brand.offset(+offset);
     }
 
-    if (search! == "") {
-      const q = websearchToTsquery(search);
-      brand.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const brands = await brand.all();
+    const brands =
+      search != "" ? await this.handleSearch(search) : await brand.all();
     const { total } = await brand.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
@@ -87,5 +84,14 @@ export class BrandService {
       message: "marca eliminada con exito!",
       brand,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.Brand.where((mod) => mod.name.fullTextMatches(q))
+        .all()
+        .toArray();
+    }
   }
 }
