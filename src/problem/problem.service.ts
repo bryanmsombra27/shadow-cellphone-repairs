@@ -8,7 +8,7 @@ import { UpdateProblemDto } from "./dto/update-problem.dto.js";
 import { db } from "../prisma/db.ts";
 import type { PaginationDto } from "../common/pagination.dto.ts";
 import { websearchToTsquery } from "@prisma/orm-postgres/target/full-text";
-
+import { or } from "@prisma/orm-postgres/orm-client";
 @Injectable()
 export class ProblemService {
   private readonly db = db.orm.public;
@@ -52,17 +52,15 @@ export class ProblemService {
       problem.offset(+offset);
     }
 
-    if (search! == "") {
-      const q = websearchToTsquery(search);
-      // problem.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const problems = await problem
-      .include("cellPhone", (cellphone) =>
-        cellphone.include("brand").include("model"),
-      )
-      .include("problem")
-      .all();
+    const problems =
+      search != ""
+        ? await this.handleSearch(search)
+        : await problem
+            .include("cellPhone", (cellphone) =>
+              cellphone.include("brand").include("model"),
+            )
+            .include("problem")
+            .all();
     const { total } = await problem.aggregate((m) => ({
       total: m.count(),
     }));
@@ -130,5 +128,31 @@ export class ProblemService {
       message: "Problema eliminado con exito!",
       problem,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.Problem.include("cellPhone", (cellphone) =>
+        cellphone.include("brand").include("model"),
+      )
+        .include("problem")
+        .where((cell) =>
+          or(
+            cell.problem.some((p) => p.name.fullTextMatches(q)),
+
+            cell.cellPhone.some((c) =>
+              c.brand.some((b) => b.name.fullTextMatches(q)),
+            ),
+            cell.cellPhone.some((c) =>
+              c.model.some((m) => m.name.fullTextMatches(q)),
+            ),
+            // cell.brand.some((b) => b.name.fullTextMatches(q)),
+            // cell.model.some((m) => m.name.fullTextMatches(q)),
+          ),
+        )
+        .all()
+        .toArray();
+    }
   }
 }
