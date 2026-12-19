@@ -8,6 +8,7 @@ import { UpdateCellphonePartDto } from "./dto/update-cellphone-part.dto.js";
 import { db } from "../prisma/db.ts";
 import type { PaginationDto } from "../common/pagination.dto.ts";
 import { websearchToTsquery } from "@prisma/orm-postgres/target/full-text";
+import { or } from "@prisma/orm-postgres/orm-client";
 @Injectable()
 export class CellphonePartService {
   private readonly db = db.orm.public;
@@ -53,15 +54,15 @@ export class CellphonePartService {
       cellphonePart.offset(+offset);
     }
 
-    if (search! == "") {
-      const q = websearchToTsquery(search);
-      // cellphonePart.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const cellphoneParts = await cellphonePart
-      .include("phone", (phone) => phone.include("brand").include("model"))
-      .include("problem")
-      .all();
+    const cellphoneParts =
+      search != ""
+        ? await this.handleSearch(search)
+        : await cellphonePart
+            .include("phone", (phone) =>
+              phone.include("brand").include("model"),
+            )
+            .include("problem")
+            .all();
     const { total } = await cellphonePart.aggregate((m) => ({
       total: m.count(),
     }));
@@ -130,5 +131,29 @@ export class CellphonePartService {
       message: "Respuesto eliminado con exito!",
       cellphonePart,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.CellphonePart.include("phone", (phone) =>
+        phone.include("brand").include("model"),
+      )
+        .include("problem")
+        .where((cell) =>
+          or(
+            cell.problem.some((p) => p.name.fullTextMatches(q)),
+
+            cell.phone.some((c) =>
+              c.brand.some((b) => b.name.fullTextMatches(q)),
+            ),
+            cell.phone.some((c) =>
+              c.model.some((m) => m.name.fullTextMatches(q)),
+            ),
+          ),
+        )
+        .all()
+        .toArray();
+    }
   }
 }
