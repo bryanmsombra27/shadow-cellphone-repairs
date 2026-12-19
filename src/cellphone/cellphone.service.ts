@@ -8,6 +8,7 @@ import { UpdateCellphoneDto } from "./dto/update-cellphone.dto.js";
 import { db } from "../prisma/db.ts";
 import type { PaginationDto } from "../common/pagination.dto.ts";
 import { websearchToTsquery } from "@prisma/orm-postgres/target/full-text";
+import { or } from "@prisma/orm-postgres/orm-client";
 @Injectable()
 export class CellphoneService {
   private readonly db = db.orm.public;
@@ -47,17 +48,15 @@ export class CellphoneService {
       cellphone.offset(+offset);
     }
 
-    if (search! == "") {
-      // const q = websearchToTsquery(search);
-      // cellphone.where((mod) => mod.name.fullTextMatches(q));
-    }
-
-    const cellphones = await cellphone
-      .include("brand")
-      .include("model")
-      .include("tutorials")
-      .include("cellphone_parts")
-      .all();
+    const cellphones =
+      search != ""
+        ? await this.handleSearch(search)
+        : await cellphone
+            .include("brand")
+            .include("model")
+            .include("tutorials")
+            .include("cellphone_parts")
+            .all();
     const { total } = await cellphone.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
@@ -119,5 +118,24 @@ export class CellphoneService {
       message: "telefono eliminado con exito!",
       cellphone,
     };
+  }
+
+  private handleSearch(search: string) {
+    if (search != "") {
+      const q = websearchToTsquery(search);
+      return this.db.Cellphone.include("brand")
+
+        .include("model")
+        .where((cell) =>
+          or(
+            cell.brand.some((b) => b.name.fullTextMatches(q)),
+            cell.model.some((m) => m.name.fullTextMatches(q)),
+          ),
+        )
+        .include("tutorials")
+        .include("cellphone_parts")
+        .all()
+        .toArray();
+    }
   }
 }
