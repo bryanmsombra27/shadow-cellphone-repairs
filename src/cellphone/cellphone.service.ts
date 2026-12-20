@@ -57,7 +57,10 @@ export class CellphoneService {
             .include("tutorials")
             .include("cellphone_parts")
             .all();
-    const { total } = await cellphone.aggregate((m) => ({ total: m.count() }));
+    const { total } =
+      search != ""
+        ? await this.handleSearchCounter(search)
+        : await cellphone.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
     const totalPages = Math.ceil(+total / +limit);
@@ -137,5 +140,15 @@ export class CellphoneService {
         .all()
         .toArray();
     }
+  }
+
+  private handleSearchCounter(search: string) {
+    const q = websearchToTsquery(search);
+    return this.db.Cellphone.where((cell) =>
+      or(
+        cell.brand.some((b) => b.name.fullTextMatches(q)),
+        cell.model.some((m) => m.name.fullTextMatches(q)),
+      ),
+    ).aggregate((b) => ({ total: b.count() }));
   }
 }

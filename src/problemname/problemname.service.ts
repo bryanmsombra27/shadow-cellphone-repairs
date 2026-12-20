@@ -49,9 +49,12 @@ export class ProblemnameService {
 
     const problemNames =
       search != "" ? await this.handleSearch(search) : await problemName.all();
-    const { total } = await problemName.aggregate((m) => ({
-      total: m.count(),
-    }));
+    const { total } =
+      search != ""
+        ? await this.handleSearchCounter(search)
+        : await problemName.aggregate((m) => ({
+            total: m.count(),
+          }));
 
     // ceil redondear hacia arriba
     const totalPages = Math.ceil(+total / +limit);
@@ -103,5 +106,12 @@ export class ProblemnameService {
         .all()
         .toArray();
     }
+  }
+
+  private handleSearchCounter(search: string) {
+    const q = websearchToTsquery(search);
+    return this.db.ProblemName.where((mod) =>
+      mod.name.fullTextMatches(q),
+    ).aggregate((b) => ({ total: b.count() }));
   }
 }

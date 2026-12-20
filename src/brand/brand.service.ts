@@ -41,7 +41,10 @@ export class BrandService {
 
     const brands =
       search != "" ? await this.handleSearch(search) : await brand.all();
-    const { total } = await brand.aggregate((m) => ({ total: m.count() }));
+    const { total } =
+      search != ""
+        ? await this.handleSearchCounter(search)
+        : await brand.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
     const totalPages = Math.ceil(+total / +limit);
@@ -93,5 +96,12 @@ export class BrandService {
         .all()
         .toArray();
     }
+  }
+
+  private handleSearchCounter(search: string) {
+    const q = websearchToTsquery(search);
+    return this.db.Brand.where((mod) => mod.name.fullTextMatches(q)).aggregate(
+      (b) => ({ total: b.count() }),
+    );
   }
 }

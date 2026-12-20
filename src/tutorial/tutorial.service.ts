@@ -62,9 +62,12 @@ export class TutorialService {
             )
             .include("problem")
             .all();
-    const { total } = await tutorial.aggregate((m) => ({
-      total: m.count(),
-    }));
+    const { total } =
+      search != ""
+        ? await this.handleSearchCounter(search)
+        : await tutorial.aggregate((m) => ({
+            total: m.count(),
+          }));
 
     // ceil redondear hacia arriba
     const totalPages = Math.ceil(+total / +limit);
@@ -146,5 +149,17 @@ export class TutorialService {
         .all()
         .toArray();
     }
+  }
+
+  private handleSearchCounter(search: string) {
+    const q = websearchToTsquery(search);
+    return this.db.Tutorial.where((cell) =>
+      or(
+        cell.problem.some((p) => p.name.fullTextMatches(q)),
+
+        cell.phone.some((c) => c.brand.some((b) => b.name.fullTextMatches(q))),
+        cell.phone.some((c) => c.model.some((m) => m.name.fullTextMatches(q))),
+      ),
+    ).aggregate((b) => ({ total: b.count() }));
   }
 }

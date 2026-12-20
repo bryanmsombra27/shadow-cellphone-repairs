@@ -42,7 +42,10 @@ export class ModelService {
 
     const models =
       search != "" ? await this.handleSearch(search) : await model.all();
-    const { total } = await model.aggregate((m) => ({ total: m.count() }));
+    const { total } =
+      search != ""
+        ? await this.handleSearchCounter(search)
+        : await model.aggregate((m) => ({ total: m.count() }));
 
     // ceil redondear hacia arriba
     const totalPages = Math.ceil(+total / +limit);
@@ -93,5 +96,12 @@ export class ModelService {
         .all()
         .toArray();
     }
+  }
+
+  private handleSearchCounter(search: string) {
+    const q = websearchToTsquery(search);
+    return this.db.Model.where((mod) => mod.name.fullTextMatches(q)).aggregate(
+      (b) => ({ total: b.count() }),
+    );
   }
 }
