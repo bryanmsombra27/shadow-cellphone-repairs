@@ -1,22 +1,22 @@
-name: shadow-cellphone-repairs
+name: shadow-cellphone-repairs-v2
 services:
   backend:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: shadow-repairs-api
+    container_name: shadow-repairs-api-v2
     restart: unless-stopped
     environment:
-      PORT: 3005
+      PORT: 3000
       DATABASE_URL: ${DATABASE_URL}
     depends_on:
       - db
 
     ports:
-      - 3005:3005
+      - 3000:3000
 
   db:
-    container_name: cellphone-repairs-db
+    container_name: cellphone-repairs-db-v2
     image: postgres:16.6
     restart: always
     ports:
@@ -24,6 +24,6 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
-      POSTGRES_DB: cellphone_repairs_db
+      POSTGRES_DB: cellphone_repairs_db_v2
     volumes:
-      - ./db:/var/lib/postgresql/data
+      - ./dbv2:/var/lib/postgresql/data

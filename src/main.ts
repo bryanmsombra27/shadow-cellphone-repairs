@@ -23,7 +23,7 @@ async function bootstrap() {
   const port =
     Number.isFinite(parsedPort) && parsedPort >= 0 && parsedPort <= 65535
       ? parsedPort
-      : 3005;
+      : 3000;
   await app.listen(port);
   console.log(`Server running at http://localhost:${port}`);
 }
